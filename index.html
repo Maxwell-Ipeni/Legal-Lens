@@ -498,6 +498,215 @@
         header.scrolled {
             box-shadow: 0 2px 20px rgba(0,0,0,0.15);
         }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 2rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .close {
+            color: var(--text-light);
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.3s ease;
+            background: none;
+            border: none;
+        }
+
+        .close:hover {
+            color: var(--primary-color);
+        }
+
+        .booking-form {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .booking-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .booking-form input,
+        .booking-form select,
+        .booking-form textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background: var(--white);
+        }
+
+        .booking-form input:focus,
+        .booking-form select:focus,
+        .booking-form textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .booking-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .form-actions .btn {
+            border-radius: 8px;
+            padding: 12px 24px;
+        }
+
+        .cancel-btn {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+        }
+
+        .cancel-btn:hover {
+            background: var(--text-light);
+            color: var(--white);
+            border-color: var(--text-light);
+        }
+
+        .submit-btn {
+            background: var(--secondary-color);
+            color: var(--white);
+            border: none;
+        }
+
+        .submit-btn:hover {
+            background: #b8941f;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Form validation styles */
+        .booking-form input:invalid,
+        .booking-form select:invalid,
+        .booking-form textarea:invalid {
+            border-color: #dc3545;
+        }
+
+        .booking-form input:valid,
+        .booking-form select:valid,
+        .booking-form textarea:valid {
+            border-color: #28a745;
+        }
+
+        /* Modal animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive modal */
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .modal-header {
+                padding: 1.5rem 1.5rem 1rem;
+            }
+
+            .booking-form {
+                padding: 1.5rem;
+            }
+
+            .modal-header h2 {
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -623,6 +832,78 @@
         </div>
     </section>
 
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Book Your Consultation</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="bookingForm" class="booking-form">
+                <div class="form-group">
+                    <label for="consultationType">Consultation Type *</label>
+                    <select id="consultationType" name="consultationType" required>
+                        <option value="">Select consultation type</option>
+                        <option value="free-demo">Free Demo</option>
+                        <option value="paid-consultation">Paid Consultation</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name *</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name *</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="issue">Legal Issue/Topic *</label>
+                    <textarea id="issue" name="issue" rows="4" placeholder="Please briefly describe your legal matter..." required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">Preferred Date *</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Preferred Time *</label>
+                        <select id="time" name="time" required>
+                            <option value="">Select time</option>
+                            <option value="09:00">9:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="15:00">3:00 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <option value="17:00">5:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="additionalInfo">Additional Information (Optional)</label>
+                    <textarea id="additionalInfo" name="additionalInfo" rows="3" placeholder="Any additional details or questions you'd like to share..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary submit-btn">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <footer>
         <div class="container">
             <div class="footer-content">
@@ -717,11 +998,97 @@
             observer.observe(el);
         });
 
-        // Button click feedback (non-functional placeholder)
+        // Modal functionality
+        const modal = document.getElementById('bookingModal');
+        const modalContent = document.querySelector('.modal-content');
+        const closeBtn = document.querySelector('.close');
+        const cancelBtn = document.querySelector('.cancel-btn');
+        const bookingForm = document.getElementById('bookingForm');
+
+        // Open modal function
+        function openModal(consultationType = '') {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            
+            // Set consultation type if provided
+            if (consultationType) {
+                document.getElementById('consultationType').value = consultationType;
+            }
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').setAttribute('min', today);
+        }
+
+        // Close modal function
+        function closeModal() {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            bookingForm.reset();
+        }
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Close modal with X button
+        closeBtn.addEventListener('click', closeModal);
+
+        // Close modal with Cancel button
+        cancelBtn.addEventListener('click', closeModal);
+
+        // Handle Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                closeModal();
+            }
+        });
+
+        // Form submission
+        bookingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(bookingForm);
+            const data = Object.fromEntries(formData);
+            
+            // Here you would normally send the data to your server
+            console.log('Booking form submitted:', data);
+            
+            // Show success message (you can replace this with a better notification)
+            alert('Thank you for your booking request! We will contact you shortly to confirm your appointment.');
+            
+            // Close modal and reset form
+            closeModal();
+        });
+
+        // Update button click handlers for booking buttons
         document.querySelectorAll('.btn').forEach(button => {
             button.addEventListener('click', function(e) {
                 e.preventDefault();
-                console.log('Button clicked - this is a non-functional placeholder');
+                
+                const buttonText = this.textContent.toLowerCase();
+                let consultationType = '';
+                
+                if (buttonText.includes('free demo')) {
+                    consultationType = 'free-demo';
+                } else if (buttonText.includes('paid consultation')) {
+                    consultationType = 'paid-consultation';
+                } else if (buttonText.includes('book demo')) {
+                    consultationType = 'free-demo';
+                } else if (buttonText.includes('request service')) {
+                    consultationType = 'paid-consultation';
+                }
+                
+                if (consultationType) {
+                    openModal(consultationType);
+                } else {
+                    // Handle other buttons (like social media links)
+                    console.log('Other button clicked:', this.textContent);
+                }
             });
         });
     </script>
