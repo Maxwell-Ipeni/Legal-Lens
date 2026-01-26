@@ -707,6 +707,155 @@
                 font-size: 1.5rem;
             }
         }
+
+        /* Notification System */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            pointer-events: none;
+        }
+
+        .notification {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            max-width: 400px;
+            pointer-events: all;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .notification.success {
+            border-left-color: #28a745;
+        }
+
+        .notification.error {
+            border-left-color: #dc3545;
+        }
+
+        .notification.info {
+            border-left-color: #17a2b8;
+        }
+
+        .notification-icon {
+            font-size: 1.2rem;
+            min-width: 24px;
+        }
+
+        .notification.success .notification-icon {
+            color: #28a745;
+        }
+
+        .notification.error .notification-icon {
+            color: #dc3545;
+        }
+
+        .notification.info .notification-icon {
+            color: #17a2b8;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-dark);
+        }
+
+        .notification-message {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0;
+            transition: color 0.3s ease;
+        }
+
+        .notification-close:hover {
+            color: var(--text-dark);
+        }
+
+        .notification.hide {
+            animation: slideOutRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        /* Loading state */
+        .loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid var(--white);
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive notifications */
+        @media (max-width: 768px) {
+            .notification-container {
+                left: 20px;
+                right: 20px;
+                top: 10px;
+            }
+
+            .notification {
+                min-width: auto;
+                max-width: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -918,6 +1067,9 @@
         </div>
     </footer>
 
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+
     <script>
         // Mobile menu toggle
         const mobileMenu = document.getElementById('mobileMenu');
@@ -1047,7 +1199,54 @@
             }
         });
 
-        // Form submission
+        // Notification system
+        function showNotification(type, title, message) {
+            const notificationContainer = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                info: 'fas fa-info-circle'
+            };
+            
+            notification.innerHTML = `
+                <div class="notification-icon">
+                    <i class="${icons[type]}"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            notificationContainer.appendChild(notification);
+            
+            // Close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                removeNotification(notification);
+            });
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                removeNotification(notification);
+            }, 5000);
+        }
+        
+        function removeNotification(notification) {
+            notification.classList.add('hide');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }
+
+        // Form submission with simulated success/failure
         bookingForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -1055,14 +1254,50 @@
             const formData = new FormData(bookingForm);
             const data = Object.fromEntries(formData);
             
-            // Here you would normally send the data to your server
-            console.log('Booking form submitted:', data);
+            // Get submit button for loading state
+            const submitBtn = bookingForm.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
             
-            // Show success message (you can replace this with a better notification)
-            alert('Thank you for your booking request! We will contact you shortly to confirm your appointment.');
+            // Add loading state
+            submitBtn.classList.add('loading');
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.disabled = true;
             
-            // Close modal and reset form
-            closeModal();
+            // Simulate API call with random success/failure
+            setTimeout(() => {
+                // Remove loading state
+                submitBtn.classList.remove('loading');
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                
+                // 80% chance of success, 20% chance of failure for demonstration
+                const isSuccess = Math.random() > 0.2;
+                
+                if (isSuccess) {
+                    // Success notification
+                    showNotification(
+                        'success',
+                        'Booking Successful!',
+                        `Thank you ${data.firstName}! Your ${data.consultationType === 'free-demo' ? 'free demo' : 'paid consultation'} has been scheduled for ${new Date(data.date).toLocaleDateString()} at ${data.time}. We'll send a confirmation email to ${data.email}.`
+                    );
+                    
+                    // Log form data (in real app, this would be sent to server)
+                    console.log('Booking form submitted successfully:', data);
+                    
+                    // Close modal and reset form
+                    closeModal();
+                } else {
+                    // Error notification
+                    showNotification(
+                        'error',
+                        'Submission Failed',
+                        'There was an error submitting your booking request. Please check your connection and try again, or contact us directly at info@legaladviser.com.'
+                    );
+                    
+                    // Log error (in real app, this would be sent to error tracking)
+                    console.error('Booking form submission failed:', data);
+                }
+            }, 2000); // Simulate 2-second API call
         });
 
         // Update button click handlers for booking buttons
